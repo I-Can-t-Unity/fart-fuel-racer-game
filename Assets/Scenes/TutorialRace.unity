@@ -1169,8 +1169,8 @@ MonoBehaviour:
   ground: {fileID: 1900000001}
   standings: {fileID: 1501234025}
   fuelHUD: {fileID: 1501234023}
-  wallMaterial: {fileID: 2100000, guid: c68d97afc98694971b3e5a4ede8efca7, type: 2}
-  wallArrowMaterial: {fileID: 2100000, guid: 6ae6362cbc7a4f7d9aab42d1d33ae933, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 37331fe7ed20248559dab76679703c7b, type: 2}
+  wallArrowMaterial: {fileID: 2100000, guid: 491cae6aa0e324b4ba1dc760314205c7, type: 2}
   shieldVisual: {fileID: 8856322269017009276, guid: c52e56625cefa4ecc80ff55b7df8684e, type: 3}
 --- !u!4 &1948927004
 Transform:
