@@ -9658,8 +9658,8 @@ MonoBehaviour:
   leftCar: {fileID: 2310090011}
   rightCar: {fileID: 2310090021}
   asphalt: {fileID: 2100000, guid: 033a3a802c92049caa3a818605084abb, type: 2}
-  barrier: {fileID: 2100000, guid: e5492dbd9eff244dc96b4b2517e2da1e, type: 2}
-  wallArrows: {fileID: 2100000, guid: 491cae6aa0e324b4ba1dc760314205c7, type: 2}
+  barrier: {fileID: 2100000, guid: c68d97afc98694971b3e5a4ede8efca7, type: 2}
+  wallArrows: {fileID: 2100000, guid: 6ae6362cbc7a4f7d9aab42d1d33ae933, type: 2}
   lanePaint: {fileID: 2100000, guid: c68d97afc98694971b3e5a4ede8efca7, type: 2}
   grass: {fileID: 2100000, guid: 923c8a72dc90a446fbe8fc491c98518f, type: 2}
   blueBlock: {fileID: 2100000, guid: b026de966d9db0d429fddf26adc989ad, type: 2}

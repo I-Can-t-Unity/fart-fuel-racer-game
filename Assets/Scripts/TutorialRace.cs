@@ -30,6 +30,8 @@ public sealed class TutorialRace : MonoBehaviour
     [SerializeField] GameObject shieldVisual;
     [SerializeField] RacePositionHUD standings;
     [SerializeField] FuelInventoryUI fuelHUD;
+    [SerializeField] Material wallMaterial;
+    [SerializeField] Material wallArrowMaterial;
 
     static bool replay;
 
@@ -134,6 +136,8 @@ public sealed class TutorialRace : MonoBehaviour
         track.roadWidth = 14f;
         track.curbWidth = 0f;
         track.wallGap = 0f;
+        track.wallMaterial = wallMaterial;
+        track.wallArrowMaterial = wallArrowMaterial;
         track.groundToFit = ground;
         track.Generate();
 
