@@ -359,7 +359,6 @@ public sealed class TutorialRace : MonoBehaviour
         shieldBlock.HideForTutorial();
         rivalShieldBlock.HideForTutorial();
         inventory.ResetTutorialCharges(shieldedRival);
-        rivalShieldCueUntil = 0f;
         fuelHUD.SetChargeBarVisible(false);
         swapCueUntil = shieldCueUntil = 0f;
     }
@@ -462,6 +461,8 @@ public sealed class TutorialRace : MonoBehaviour
 
         if (Time.time < rivalShieldCueUntil)
             SetCue("The rival’s shield blocked the swap.\nYou’re still driving your car.");
+        else if (rivalShieldPassed && Time.time < rivalShieldCueUntil + 3f)
+            SetCue("Now finish the race!");
         else if (rivalShieldExercise)
             SetCue("That rival has a shield.\nTry grabbing their block.", rivalShieldBlock);
         else if (Time.time < shieldCueUntil)
