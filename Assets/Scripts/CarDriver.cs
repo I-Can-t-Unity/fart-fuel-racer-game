@@ -572,7 +572,7 @@ public class CarDriver : MonoBehaviour
         ApplyAntiRoll();
     }
 
-    private void Respawn()
+    internal void Respawn()
     {
         ShortcutTracker.Exit(body);
         IsBraking = false;

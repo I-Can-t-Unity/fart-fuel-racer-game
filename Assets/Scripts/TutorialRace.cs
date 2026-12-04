@@ -13,6 +13,8 @@ public sealed class TutorialRace : MonoBehaviour
     const float BlueLane = -2.8f;
     const float ThirdLane = 5.2f;
     const float SwapCueDistance = 54f;
+    const float RetryDistance = 12f;
+    const float LastSwapBlockDistance = 164f;
     const float ChargeStart = 205f;
     const float FirstMatchDistance = 258f;
     const float SecondMatchDistance = 332f;
@@ -43,6 +45,8 @@ public sealed class TutorialRace : MonoBehaviour
     TMP_Text cue;
     RectTransform keyboardControls, gamepadControls;
     bool ready, chargeSection, rowsStarted;
+    bool playerShieldPassed, rivalShieldPassed;
+    CarDriver retryPlayer;
     float overturnedFor, swapCueUntil, shieldCueUntil;
 
     internal static void Open()
@@ -73,6 +77,8 @@ public sealed class TutorialRace : MonoBehaviour
         BuildTrack();
 
         PlaceCar(redCar, 6f, RedLane);
+        float swapRetryStart = SwapCueDistance - RetryDistance;
+        redCar.SetRespawnPoint(Point(swapRetryStart, RedLane, .5f), Heading(swapRetryStart));
         CarDriver rival = CreateRival(13f, BlueLane, rivalColor);
         CarDriver thirdRacer = CreateRival(6f, ThirdLane, thirdColor);
 
@@ -96,23 +102,25 @@ public sealed class TutorialRace : MonoBehaviour
         };
 
         swapBlocks.Add(AddBlock(125f, RedLane, rivalColor, 4f));
-        swapBlocks.Add(AddBlock(164f, RedLane, rivalColor, 4f));
+        swapBlocks.Add(AddBlock(LastSwapBlockDistance, RedLane, rivalColor, 4f));
         AddPracticeRows();
         fuelHUD.SetChargeBarVisible(false);
         fuelHUD.ShowPickupMessages = false;
         BuildUI();
         standings.track = track;
-        race.ConfigureTutorial(inventory.cars, startingColor, () => ready);
+        race.ConfigureTutorial(inventory.cars, startingColor, () => ready, () => rowsStarted);
         race.RaceEnded += ShowResults;
         inventory.Switched += OnSwap;
         FuelPickup.PlayerTouched += OnPickup;
-        foreach (CarDriver car in inventory.cars) car.Respawned += OnPlayerReset;
+        retryPlayer = redCar;
+        retryPlayer.Respawned += OnPlayerReset;
         race.gameObject.SetActive(true);
     }
 
     void OnDestroy()
     {
         FuelPickup.PlayerTouched -= OnPickup;
+        if (retryPlayer != null) retryPlayer.Respawned -= OnPlayerReset;
         if (inventory != null) inventory.Switched -= OnSwap;
         if (race != null) race.RaceEnded -= ShowResults;
     }
@@ -258,12 +266,10 @@ public sealed class TutorialRace : MonoBehaviour
 
     void OnSwap(FuelType previous, FuelType next)
     {
+        retryPlayer.Respawned -= OnPlayerReset;
+        retryPlayer = inventory.CurrentCar;
+        retryPlayer.Respawned += OnPlayerReset;
         if (rowsStarted) SetPracticeRespawn();
-        else
-        {
-            BeginChargeSection();
-            swapCueUntil = Time.time + 1.8f;
-        }
     }
 
     void BeginChargeSection()
@@ -303,12 +309,21 @@ public sealed class TutorialRace : MonoBehaviour
     {
         if (!collected || rowsStarted) return;
         if (pickup == activeGuideBlock) SetGuideBlock(null);
-        if (pickup == shieldBlock)
+        if (!chargeSection && swapBlocks.Contains(pickup) && inventory.LastResult == "switch")
         {
+            BeginChargeSection();
+            swapCueUntil = Time.time + 1.8f;
+        }
+        else if (pickup == shieldBlock && inventory.LastResult == "shielded")
+        {
+            playerShieldPassed = true;
+            float distance = RivalShieldDistance - RivalShieldPromptLead - RetryDistance;
+            inventory.CurrentCar.SetRespawnPoint(Point(distance, PlayerLane(), .5f), Heading(distance));
             shieldCueUntil = Time.time + 2.5f;
         }
         else if (pickup == rivalShieldBlock && inventory.LastResult == "shielded")
         {
+            rivalShieldPassed = true;
             rivalShieldCueUntil = Time.time + 3f;
         }
         else if (chargeBlocks.Contains(pickup))
@@ -324,6 +339,7 @@ public sealed class TutorialRace : MonoBehaviour
     {
         overturnedFor = 0;
         if (rowsStarted) return;
+        ResetRivalsForRetry();
         SetGuideBlock(null);
         if (!chargeSection)
         {
@@ -334,13 +350,53 @@ public sealed class TutorialRace : MonoBehaviour
         CarDriver player = inventory.CurrentCar;
         player.GetComponent<FartBoost>().ClearBoost();
         inventory.ResetTutorialCharges(player);
-        foreach (FuelPickup block in chargeBlocks) block.RestoreForTutorial();
+        if (!playerShieldPassed)
+            foreach (FuelPickup block in chargeBlocks) block.RestoreForTutorial();
         shieldBlock.HideForTutorial();
         rivalShieldBlock.HideForTutorial();
         inventory.ResetTutorialCharges(shieldedRival);
         rivalShieldCueUntil = 0f;
         fuelHUD.SetChargeBarVisible(false);
         swapCueUntil = shieldCueUntil = 0f;
+    }
+
+    void ResetRivalsForRetry()
+    {
+        float distance = Progress(retryPlayer.GetComponent<Rigidbody>().position);
+        float lead = 7f;
+        for (int i = 0; i < inventory.cars.Length; i++)
+        {
+            CarDriver rival = inventory.cars[i];
+            if (rival == retryPlayer) continue;
+
+            float rivalDistance = distance + lead;
+            rival.SetRespawnPoint(Point(rivalDistance, drivers[i].laneOffset, .5f), Heading(rivalDistance));
+            rival.Respawn();
+            drivers[i].PrepareControlHandoff();
+            lead = 0f;
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (inventory == null || !race.IsRacing || rowsStarted) return;
+        CarDriver player = inventory.CurrentCar;
+        if (player == null || !player.CanDrive) return;
+
+        float retryAt;
+        if (!chargeSection)
+            retryAt = LastSwapBlockDistance + RetryDistance;
+        else if (!playerShieldPassed)
+            retryAt = ShieldTestDistance + RetryDistance;
+        else if (!rivalShieldPassed)
+            retryAt = RivalShieldDistance + RetryDistance;
+        else
+            return;
+
+        // Read the physics position even when rendering skips frames or interpolates the car.
+        float progress = Progress(player.GetComponent<Rigidbody>().position);
+        if (progress >= retryAt)
+            player.Respawn();
     }
 
     void Update()
@@ -361,10 +417,7 @@ public sealed class TutorialRace : MonoBehaviour
             player.RequestReset();
 
         float progress = Progress(player.transform.position);
-        if (!chargeSection && progress >= ChargeStart && progress < ChargeStart + 35f)
-            BeginChargeSection();
-
-        if (!rowsStarted && progress >= RowsStart && progress < RowsStart + 35f)
+        if (!rowsStarted && rivalShieldPassed && progress >= RowsStart && progress < RowsStart + 35f)
         {
             rowsStarted = true;
             if (rivalShieldBlock != null)
@@ -391,7 +444,7 @@ public sealed class TutorialRace : MonoBehaviour
 
         // Use the live swap rules so the player sees exactly what happens in a race.
         bool rivalShieldExercise = !rowsStarted && rivalShieldBlock != null
-            && rivalShieldCueUntil == 0f && !inventory.IsShielded && !inventory.IsImmune
+            && playerShieldPassed && !rivalShieldPassed && !inventory.IsShielded && !inventory.IsImmune
             && progress >= RivalShieldDistance - RivalShieldPromptLead && progress <= RivalShieldDistance + 6f;
         if (rivalShieldExercise)
         {
@@ -415,7 +468,7 @@ public sealed class TutorialRace : MonoBehaviour
             SetCue("SWITCHEROO!\nYou’re now driving the rival’s car");
         else if (!rowsStarted && shieldBlock != null && shieldBlock.IsAvailable)
             SetCue("Shield on! Try a different color", GuideBlockAhead(shieldBlock, progress) ? shieldBlock : null);
-        else if (!rowsStarted && chargeSection && progress >= ChargeStart && progress < ShieldTestDistance)
+        else if (!playerShieldPassed && chargeSection && progress >= ChargeStart && progress < ShieldTestDistance)
             SetCue(inventory.Charges switch
             {
                 1 => "Turbo! Match twice more to fill the bar",

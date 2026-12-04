@@ -32,12 +32,14 @@ public class RaceManager : MonoBehaviour
     DrivingControlsHUD drivingControls;
     internal bool IsProgressionRace => raceLevel >= 0;
     System.Func<bool> tutorialReady;
+    System.Func<bool> tutorialExercisesPassed;
     int firstRacerColor;
 
     internal FuelType ColorForRacerIndex(int index) => (FuelType)((index + firstRacerColor) % 3);
     internal int RacerIndexForColor(FuelType color) => ((int)color - firstRacerColor + 3) % 3;
 
-    internal void ConfigureTutorial(CarDriver[] practiceCars, FuelType startingColor, System.Func<bool> ready)
+    internal void ConfigureTutorial(CarDriver[] practiceCars, FuelType startingColor, System.Func<bool> ready,
+        System.Func<bool> exercisesPassed)
     {
         IsSwapPractice = true;
         colorSwitchingMode = true;
@@ -46,6 +48,7 @@ public class RaceManager : MonoBehaviour
         IsTutorialRace = true;
         requireCheckpoint = true;
         tutorialReady = ready;
+        tutorialExercisesPassed = exercisesPassed;
     }
 
     // Kept for existing scene references and teammate integrations.
@@ -469,6 +472,7 @@ public class RaceManager : MonoBehaviour
         CarDriver racer = ResolveRacer(physicalCar);
         if (!IsRacing || racer == null || (requireCheckpoint && !eligibleCars.Contains(racer))) return;
         bool won = racer.transform == car;
+        if (tutorialExercisesPassed != null && !tutorialExercisesPassed()) return;
         if (IsProgressionRace)
         {
             if (!won)
