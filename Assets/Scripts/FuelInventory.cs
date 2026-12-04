@@ -448,6 +448,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
             : Paint(theirs, $"{NameOf(theirColor)}'S SHIELD BLOCKED YOU!"));
         Changed?.Invoke();
         ShieldBlocked?.Invoke(playerShield);
+        PlayEffect("SwapBlocked", 0.65f);
         return true;
     }
 
@@ -509,6 +510,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         {
             lastResult = "protected";
             Announce("SWAP PROTECTED · KEEP YOUR CAR");
+            PlayEffect("SwapBlocked", 0.65f);
         }
         // Rule 2: a rival's colour = you swap cars with that rival (unless a shield blocks it).
         else
