@@ -88,7 +88,7 @@ public class FartBoost : MonoBehaviour
         {
             boostAudio.Play();
             if (ignitionClip != null)
-                boostAudio.PlayOneShot(ignitionClip);
+                boostAudio.PlayOneShot(ignitionClip, 1.6f);
         }
     }
 
