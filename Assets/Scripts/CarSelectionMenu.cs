@@ -78,6 +78,7 @@ public class CarSelectionMenu : MonoBehaviour
         Material[] materials = previewBody.sharedMaterials;
         materials[0] = bodyColors[colorIndex];
         previewBody.sharedMaterials = materials;
+        ApplySelectedCar.PaintRims(previewCar, materials[0].color);
         for (int i = 0; i < colorButtons.Length; i++)
         {
             colorButtons[i].targetGraphic.color = i == selectedColor ? SelectedBlock : IdleBlock;

@@ -973,6 +973,8 @@ public class AICarWaypointDriver : MonoBehaviour
             return;
         materials[bodyMaterialSlot] = carBody != null ? carBody : playerBag.MaterialOf(tank.ownFuel);
         body.sharedMaterials = materials;
+        if (materials[bodyMaterialSlot] != null)
+            ApplySelectedCar.PaintRims(transform, materials[bodyMaterialSlot].color);
     }
 
     Renderer FindBodyRenderer()

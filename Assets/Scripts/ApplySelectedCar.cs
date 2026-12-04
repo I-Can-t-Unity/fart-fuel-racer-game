@@ -29,7 +29,11 @@ public class ApplySelectedCar : MonoBehaviour
         physicalColorIndex = Mathf.Clamp(colorIndex, 0, 2);
         FuelInventory inventory = GetComponent<FuelInventory>();
         inventory.carFuel = (FuelType)physicalColorIndex;
-        if (inventory.bodyRenderer == null) return;
+        if (inventory.bodyRenderer == null)
+        {
+            MatchRimsToBody(transform);
+            return;
+        }
         Material[] materials = inventory.bodyRenderer.sharedMaterials;
         int slot = inventory.bodyMaterialSlot;
         if (slot < 0 || slot >= materials.Length) return;
@@ -44,6 +48,43 @@ public class ApplySelectedCar : MonoBehaviour
         if (runtimeBody.HasProperty("_Color")) runtimeBody.SetColor("_Color", color);
         materials[slot] = runtimeBody;
         inventory.bodyRenderer.sharedMaterials = materials;
+        PaintRims(transform, color);
+    }
+
+    public static void MatchRimsToBody(Transform car)
+    {
+        MeshRenderer body = System.Array.Find(
+            car.GetComponentsInChildren<MeshRenderer>(true), renderer => renderer.name == "Body");
+        if (body != null && body.sharedMaterial != null)
+            PaintRims(car, body.sharedMaterial.color);
+    }
+
+    public static void PaintRims(Transform car, Color color)
+    {
+        var properties = new MaterialPropertyBlock();
+        foreach (MeshRenderer wheel in car.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            switch (wheel.name)
+            {
+                case "LeftFrontWheel":
+                case "RightFrontWheel":
+                case "LeftRearWheel":
+                case "RightRearWheel":
+                    break;
+                default:
+                    continue;
+            }
+
+            // StarterCar uses RustyMetal for the rim and a separate Rubber slot for the tire.
+            Material[] materials = wheel.sharedMaterials;
+            int rimSlot = System.Array.FindIndex(materials, material => material != null && material.name == "RustyMetal");
+            if (rimSlot < 0) continue;
+
+            wheel.GetPropertyBlock(properties, rimSlot);
+            properties.SetColor("_BaseColor", color);
+            properties.SetColor("_Color", color);
+            wheel.SetPropertyBlock(properties, rimSlot);
+        }
     }
 
     void OnDestroy()

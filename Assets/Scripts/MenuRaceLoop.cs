@@ -62,6 +62,8 @@ public class MenuRaceLoop : MonoBehaviour
                 Piece(section, "Lane dash", new Vector3(0,.01f,side * 4), new Vector3(.12f,.02f,3), lanePaint);
             }
         }
+        ApplySelectedCar.MatchRimsToBody(leftCar);
+        ApplySelectedCar.MatchRimsToBody(rightCar);
         Pose();
     }
 
