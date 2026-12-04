@@ -114,6 +114,7 @@ public class CarDriver : MonoBehaviour
     public static IReadOnlyList<CarDriver> All => all;
 
     private Rigidbody body;
+    private AudioSource engineAudio;
     private Vector3 spawnPosition;
     private Quaternion spawnRotation;
     private float throttleInput;
@@ -959,8 +960,40 @@ public class CarDriver : MonoBehaviour
         }
     }
 
+    private void UpdateEngineAudio()
+    {
+        if (engineAudio == null)
+        {
+            AudioClip loop = Resources.Load<AudioClip>("EngineLoop");
+            if (loop == null)
+                return;
+
+            engineAudio = gameObject.AddComponent<AudioSource>();
+            engineAudio.playOnAwake = false;
+            engineAudio.clip = loop;
+            engineAudio.loop = true;
+            engineAudio.dopplerLevel = 0f;
+            engineAudio.rolloffMode = AudioRolloffMode.Linear;
+            engineAudio.minDistance = 6f;
+            engineAudio.maxDistance = 60f;
+        }
+
+        float speedFraction = Mathf.Clamp(Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up).magnitude
+            / TopSpeedMs, 0f, 1.35f);
+        float blend = 1f - Mathf.Exp(-7f * Time.unscaledDeltaTime);
+        engineAudio.pitch = Mathf.Lerp(engineAudio.pitch, 0.85f + speedFraction * 0.85f, blend);
+
+        // Control can switch between cars during a race.
+        engineAudio.spatialBlend = ExternalInput ? 1f : 0f;
+        engineAudio.volume = ExternalInput ? 0.18f : 0.70f;
+
+        if (!engineAudio.isPlaying)
+            engineAudio.Play();
+    }
+
     private void LateUpdate()
     {
+        UpdateEngineAudio();
         if (IsCountdownHeld || (IsStopped && body.isKinematic))
             return;
         foreach (Wheel wheel in wheels)
@@ -973,6 +1006,9 @@ public class CarDriver : MonoBehaviour
 
     private void OnDisable()
     {
+        if (engineAudio != null)
+            engineAudio.Stop();
+
         all.Remove(this);
         VehicleBarrierContacts.RemoveCar(barrierBodyId);
         IsBraking = false;
