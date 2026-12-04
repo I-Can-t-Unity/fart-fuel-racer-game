@@ -193,10 +193,16 @@ public class FuelInventoryUI : MonoBehaviour
     void UpdateSwapProtectionTimer()
     {
         float remaining = inventory.SwapProtectionTimeLeft;
-        swapProtectionPanel.gameObject.SetActive(remaining > 0f);
-        if (remaining <= 0f) return;
+        bool showTimer = remaining > 0f && RaceManager.Instance != null && RaceManager.Instance.IsRacing;
+        if (swapProtectionPanel.gameObject.activeSelf != showTimer)
+        {
+            swapProtectionPanel.gameObject.SetActive(showTimer);
+            if (showTimer)
+                swapProtectionPanel.SetAsLastSibling();
+        }
+        if (!showTimer) return;
 
-        swapProtectionTime.SetText("SWAP PROTECTION  {0:0}s", Mathf.CeilToInt(remaining));
+        swapProtectionTime.SetText("SWAP PROTECTION  {0}s", Mathf.CeilToInt(remaining));
         float fraction = Mathf.Clamp01(remaining / inventory.switchImmunityTime);
         swapProtectionFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ShieldTimerWidth * fraction);
     }
