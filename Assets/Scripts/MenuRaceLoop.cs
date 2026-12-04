@@ -18,6 +18,14 @@ public class MenuRaceLoop : MonoBehaviour
 
     void Start()
     {
+        AudioSource music = gameObject.AddComponent<AudioSource>();
+        music.playOnAwake = false;
+        music.clip = Resources.Load<AudioClip>("MenuSoundtrack");
+        music.loop = true;
+        music.spatialBlend = 0f;
+        music.volume = .36f;
+        music.Play();
+
         transform.position = Origin + new Vector3(6, 5, -11);
         transform.LookAt(Origin + new Vector3(-1.5f, 1, 1));
         Camera camera = GetComponent<Camera>();
