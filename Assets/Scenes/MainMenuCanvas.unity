@@ -5506,6 +5506,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelSelectionMenu
   selectionPanel: {fileID: 1855589867}
+  mainMenuItems:
+  - {fileID: 1723472931}
+  - {fileID: 422627565}
+  - {fileID: 1111690551}
+  - {fileID: 2054042000}
+  - {fileID: 555381150}
   colorSelection: {fileID: 966582142}
   levelButtons:
   - {fileID: 2310010003}
@@ -7152,7 +7158,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1355936206
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7447,6 +7453,7 @@ GameObject:
   - component: {fileID: 1396741676}
   - component: {fileID: 1396741675}
   - component: {fileID: 1396741674}
+  - component: {fileID: 2310090002}
   - component: {fileID: 1396741677}
   m_Layer: 0
   m_Name: Main Camera
@@ -8588,7 +8595,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.18039216, g: 0.2901961, b: 0.3764706, a: 1}
+  m_Color: {r: 0.20784314, g: 0.29411766, b: 0.41960785, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8939,10 +8946,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <color=#FF4D4D>SWITCH</color><color=#FFD23F>ER</color><color=#3D8BFF>OO</color>
+  m_text: <color=#FF0000>SWITCH</color><color=#FFFF00>ER</color><color=#0000FF>OO</color>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 713f358ac4fa4b348d5b1409536d8fe7, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -9611,7 +9618,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.011764706, g: 0.043137256, b: 0.07058824, a: 1}
+  m_Color: {r: 0.011764706, g: 0.043137256, b: 0.07058824, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -9636,6 +9643,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1855589867}
   m_CullTransparentMesh: 1
+--- !u!114 &2310090002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1396741673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02da867dd92d420ab043977e26a78523, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  leftCar: {fileID: 2310090011}
+  rightCar: {fileID: 2310090021}
+  asphalt: {fileID: 2100000, guid: 033a3a802c92049caa3a818605084abb, type: 2}
+  barrier: {fileID: 2100000, guid: e5492dbd9eff244dc96b4b2517e2da1e, type: 2}
+  wallArrows: {fileID: 2100000, guid: 491cae6aa0e324b4ba1dc760314205c7, type: 2}
+  lanePaint: {fileID: 2100000, guid: c68d97afc98694971b3e5a4ede8efca7, type: 2}
+  grass: {fileID: 2100000, guid: 923c8a72dc90a446fbe8fc491c98518f, type: 2}
+  blueBlock: {fileID: 2100000, guid: b026de966d9db0d429fddf26adc989ad, type: 2}
+  yellowBlock: {fileID: 2100000, guid: 670bd745810e9484182578fc2bb40eeb, type: 2}
+  pineTree: {fileID: 1174604998206781449, guid: 3ab0e6087388f4520ae10e7b77b84678, type: 3}
 --- !u!1 &2310020000
 GameObject:
   m_ObjectHideFlags: 0
@@ -9654,7 +9683,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2310020001
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12005,6 +12034,138 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -6652725513331149018, guid: 1750975b64e804958b67f83f125752ad, type: 3}
   m_PrefabInstance: {fileID: 1746745043}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &2310090010
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -502
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6652725513331149018, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: b026de966d9db0d429fddf26adc989ad, type: 2}
+    - target: {fileID: 919132149155446097, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_Name
+      value: MenuRacer
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+--- !u!4 &2310090011 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+  m_PrefabInstance: {fileID: 2310090010}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &2310090020
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -498
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6652725513331149018, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: 670bd745810e9484182578fc2bb40eeb, type: 2}
+    - target: {fileID: 919132149155446097, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+      propertyPath: m_Name
+      value: MenuRacer
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+--- !u!4 &2310090021 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1750975b64e804958b67f83f125752ad, type: 3}
+  m_PrefabInstance: {fileID: 2310090020}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -12016,3 +12177,5 @@ SceneRoots:
   - {fileID: 966582141}
   - {fileID: 1746745043}
   - {fileID: 1773752083}
+  - {fileID: 2310090010}
+  - {fileID: 2310090020}

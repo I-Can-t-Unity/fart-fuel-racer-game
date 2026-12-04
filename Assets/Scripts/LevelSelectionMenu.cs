@@ -15,6 +15,7 @@ public class LevelSelectionMenu : MonoBehaviour
     public CarSelectionMenu colorSelection;
     [SerializeField] Button[] levelButtons;
     [SerializeField] Button playButton;
+    [SerializeField] GameObject[] mainMenuItems = System.Array.Empty<GameObject>();
     public Button backButton;
 
     static bool openLevelPickerOnStart;
@@ -122,6 +123,7 @@ public class LevelSelectionMenu : MonoBehaviour
             backButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = levelButtons[highest] };
 
         colorSelection?.CloseSelection();
+        SetMainMenuVisible(false);
         selectionPanel.SetActive(true);
         selectionPanel.transform.SetAsLastSibling();
         Focus(levelButtons[highest]);
@@ -144,6 +146,13 @@ public class LevelSelectionMenu : MonoBehaviour
     {
         if (selectionPanel != null)
             selectionPanel.SetActive(false);
+        SetMainMenuVisible(true);
+    }
+
+    void SetMainMenuVisible(bool visible)
+    {
+        foreach (GameObject item in mainMenuItems)
+            item.SetActive(visible);
     }
 
     public void Back()
