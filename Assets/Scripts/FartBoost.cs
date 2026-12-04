@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Fuel side effects on the car. A fart pushes it forward past its normal top
-// speed. Turbo uses a pulsing exhaust light.
+// speed. Turbo emits a fading beam from the exhaust.
 // Runs after CarDriver so it can override the wheel torques CarDriver sets.
 [DefaultExecutionOrder(100)]
 [RequireComponent(typeof(Rigidbody))]
@@ -14,16 +14,18 @@ public class FartBoost : MonoBehaviour
     public float maxHeldSeconds = 4f;
 
     [Header("Boost exhaust")]
-    [SerializeField] Vector3 boostExhaustOffset = new Vector3(0f, .86f, -1.6f);
+    [SerializeField] Vector3 boostExhaustOffset = new Vector3(0f, .4606f, -1.7f);
+
+    // Inner opening of the revised StarterCar exhaust, measured in car-local meters.
+    static readonly Vector3 ExhaustBeamSize = new Vector3(.36f, .16f, 5.8f);
 
     Rigidbody body;
     CarDriver driver;
     WheelCollider[] wheels;
-    float fartUntil, boostStarted;
+    float fartUntil;
     float heldSeconds;
     Material exhaustMaterial;
-    Light exhaustLight;
-    LineRenderer exhaustBeam;
+    GameObject exhaustBeam;
 
     public bool IsFarting => Time.time < fartUntil;
     public bool IsBoosting => isActiveAndEnabled && IsFarting
@@ -33,8 +35,8 @@ public class FartBoost : MonoBehaviour
     {
         fartUntil = 0f;
         heldSeconds = 0f;
-        if (exhaustLight != null)
-            exhaustLight.gameObject.SetActive(false);
+        if (exhaustBeam != null)
+            exhaustBeam.SetActive(false);
     }
 
     void Awake()
@@ -52,10 +54,7 @@ public class FartBoost : MonoBehaviour
         if (driver != null && !driver.CanDrive)
             return;
         if (!IsFarting)
-        {
-            boostStarted = Time.time;
             heldSeconds = 0f;
-        }
         fartUntil = Mathf.Max(fartUntil, Time.time) + seconds;
     }
 
@@ -119,46 +118,33 @@ public class FartBoost : MonoBehaviour
     {
         if (IsBoosting)
             UpdateExhaust();
-        else if (exhaustLight != null && exhaustLight.gameObject.activeSelf)
-            exhaustLight.gameObject.SetActive(false);
+        else if (exhaustBeam != null && exhaustBeam.activeSelf)
+            exhaustBeam.SetActive(false);
     }
 
     void UpdateExhaust()
     {
-        if (exhaustLight == null)
+        if (exhaustBeam == null)
         {
-            var exhaust = new GameObject("Boost Exhaust Light");
-            exhaust.transform.SetParent(transform, false);
-            exhaust.transform.localPosition = boostExhaustOffset;
-            exhaust.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -.09f, -1f));
+            exhaustBeam = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            exhaustBeam.name = "Boost Exhaust Beam";
+            Collider beamCollider = exhaustBeam.GetComponent<Collider>();
+            beamCollider.enabled = false;
+            Destroy(beamCollider);
 
-            exhaustLight = exhaust.AddComponent<Light>();
-            exhaustLight.type = LightType.Spot;
-            exhaustLight.color = new Color(.65f, .14f, 1f);
-            exhaustLight.range = 7f;
-            exhaustLight.spotAngle = 36f;
-            exhaustLight.innerSpotAngle = 17f;
-            exhaustLight.shadows = LightShadows.None;
+            Transform beam = exhaustBeam.transform;
+            beam.SetParent(transform, false);
+            beam.localPosition = boostExhaustOffset + Vector3.back * (ExhaustBeamSize.z * .5f);
+            beam.localScale = ExhaustBeamSize;
 
             exhaustMaterial = new Material(Resources.Load<Shader>("BoostExhaust"));
-            exhaustBeam = exhaust.AddComponent<LineRenderer>();
-            exhaustBeam.sharedMaterial = exhaustMaterial;
-            exhaustBeam.shadowCastingMode = ShadowCastingMode.Off;
-            exhaustBeam.textureMode = LineTextureMode.Stretch;
-            exhaustBeam.useWorldSpace = false;
-            exhaustBeam.positionCount = 2;
-            exhaustBeam.SetPosition(0, Vector3.zero);
-            exhaustBeam.startWidth = .30f;
-            exhaustBeam.endWidth = 3.1f;
+            MeshRenderer renderer = exhaustBeam.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = exhaustMaterial;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
-        // The central outlet stays bright as the purple cone flashes behind it.
-        float wave = .5f + .5f * Mathf.Cos((Time.time - boostStarted) * 2.5f * 2f * Mathf.PI);
-        float flash = wave * wave * wave;
-        exhaustLight.intensity = Mathf.Lerp(.8f, 4f, flash);
-        exhaustMaterial.SetFloat("_Pulse", flash);
-        exhaustBeam.SetPosition(1, Vector3.forward * Mathf.Lerp(3.8f, 5.8f, flash));
-        exhaustLight.gameObject.SetActive(true);
+        exhaustBeam.SetActive(true);
     }
 
     void OnDisable() => ClearBoost();
@@ -167,8 +153,8 @@ public class FartBoost : MonoBehaviour
     {
         if (driver != null)
             driver.Respawned -= ClearBoost;
-        if (exhaustLight != null)
-            Destroy(exhaustLight.gameObject);
+        if (exhaustBeam != null)
+            Destroy(exhaustBeam);
         Destroy(exhaustMaterial);
     }
 }

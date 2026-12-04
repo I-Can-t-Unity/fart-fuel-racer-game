@@ -63269,7 +63269,7 @@ MonoBehaviour:
   maxBoostKph: 105
   chokeMaxKph: 25
   maxHeldSeconds: 4
-  boostExhaustOffset: {x: 0, y: 0.86, z: -1.6}
+  boostExhaustOffset: {x: 0, y: 0.4606, z: -1.7}
   exhaustOffset: {x: 0, y: 0.5, z: -2.4}
   puffLifetime: 0.8
 --- !u!1 &409562985
@@ -222927,7 +222927,7 @@ MonoBehaviour:
   maxBoostKph: 105
   chokeMaxKph: 25
   maxHeldSeconds: 4
-  boostExhaustOffset: {x: 0, y: 0.86, z: -1.6}
+  boostExhaustOffset: {x: 0, y: 0.4606, z: -1.7}
   exhaustOffset: {x: 0, y: 0.5, z: -2.4}
   puffLifetime: 0.8
 --- !u!114 &1464350122
@@ -228541,7 +228541,7 @@ MonoBehaviour:
   maxBoostKph: 105
   chokeMaxKph: 25
   maxHeldSeconds: 4
-  boostExhaustOffset: {x: 0, y: 0.86, z: -1.6}
+  boostExhaustOffset: {x: 0, y: 0.4606, z: -1.7}
   exhaustOffset: {x: 0, y: 0.5, z: -2.4}
   puffLifetime: 0.8
 --- !u!114 &1501234023

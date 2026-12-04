@@ -66619,7 +66619,7 @@ MonoBehaviour:
   acceleration: 12
   maxBoostKph: 105
   maxHeldSeconds: 4
-  boostExhaustOffset: {x: 0, y: 0.86, z: -1.6}
+  boostExhaustOffset: {x: 0, y: 0.4606, z: -1.7}
 --- !u!1 &409218699
 GameObject:
   m_ObjectHideFlags: 0
@@ -222268,7 +222268,7 @@ MonoBehaviour:
   acceleration: 12
   maxBoostKph: 105
   maxHeldSeconds: 4
-  boostExhaustOffset: {x: 0, y: 0.86, z: -1.6}
+  boostExhaustOffset: {x: 0, y: 0.4606, z: -1.7}
 --- !u!114 &1464350122
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -229497,7 +229497,7 @@ MonoBehaviour:
   acceleration: 12
   maxBoostKph: 105
   maxHeldSeconds: 4
-  boostExhaustOffset: {x: 0, y: 0.86, z: -1.6}
+  boostExhaustOffset: {x: 0, y: 0.4606, z: -1.7}
 --- !u!114 &1501234023
 MonoBehaviour:
   m_ObjectHideFlags: 0
