@@ -472,6 +472,8 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         if (currentCar != null) currentCar.Respawned -= ResetStreak;
     }
 
+    private AudioSource pickupAudio;
+
     public bool TryCollect(FuelType type)
     {
         if (RaceManager.Instance != null && !RaceManager.Instance.IsRacing)
@@ -508,6 +510,16 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
                 lastResult = "switch";
             }
         }
+        if (pickupAudio == null)
+        {
+            pickupAudio = gameObject.AddComponent<AudioSource>();
+            pickupAudio.playOnAwake = false;
+            pickupAudio.clip = Resources.Load<AudioClip>("BlockPickup");
+        }
+
+        if (pickupAudio.clip != null)
+            pickupAudio.PlayOneShot(pickupAudio.clip, 0.65f);
+
         Changed?.Invoke();
         return true;
     }
