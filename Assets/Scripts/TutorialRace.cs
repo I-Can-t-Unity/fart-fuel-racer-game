@@ -110,7 +110,7 @@ public sealed class TutorialRace : MonoBehaviour
         fuelHUD.ShowPickupMessages = false;
         BuildUI();
         standings.track = track;
-        race.ConfigureTutorial(inventory.cars, startingColor, () => ready, () => rowsStarted);
+        race.ConfigureTutorial(track, inventory.cars, startingColor, () => ready, () => rowsStarted);
         race.RaceEnded += ShowResults;
         inventory.Switched += OnSwap;
         FuelPickup.PlayerTouched += OnPickup;

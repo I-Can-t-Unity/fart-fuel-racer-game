@@ -38,7 +38,9 @@ public class RaceManager : MonoBehaviour
     internal FuelType ColorForRacerIndex(int index) => (FuelType)((index + firstRacerColor) % 3);
     internal int RacerIndexForColor(FuelType color) => ((int)color - firstRacerColor + 3) % 3;
 
-    internal void ConfigureTutorial(CarDriver[] practiceCars, FuelType startingColor, System.Func<bool> ready,
+    LoopTrackGenerator tutorialTrack;
+
+    internal void ConfigureTutorial(LoopTrackGenerator track, CarDriver[] practiceCars, FuelType startingColor, System.Func<bool> ready,
         System.Func<bool> exercisesPassed)
     {
         IsSwapPractice = true;
@@ -46,6 +48,7 @@ public class RaceManager : MonoBehaviour
         racers = practiceCars;
         firstRacerColor = (int)startingColor;
         IsTutorialRace = true;
+        tutorialTrack = track;
         requireCheckpoint = true;
         tutorialReady = ready;
         tutorialExercisesPassed = exercisesPassed;
@@ -371,7 +374,7 @@ public class RaceManager : MonoBehaviour
         if (!finished && timeLeft > 0)
         {
             if (byOpponent) EndRace(false, "AI WINS!");
-            else EndRace(true, "FINISH! YOU WIN!");
+            else EndRace(true, "FINISH! YOU WIN!", playerFinished: true);
         }
     }
 
@@ -482,6 +485,7 @@ public class RaceManager : MonoBehaviour
         CarDriver racer = ResolveRacer(physicalCar);
         if (!IsRacing || racer == null || (requireCheckpoint && !eligibleCars.Contains(racer))) return;
         bool won = racer.transform == car;
+        if (IsTutorialRace && !won) return;
         if (tutorialExercisesPassed != null && !tutorialExercisesPassed()) return;
         if (IsProgressionRace)
         {
@@ -501,7 +505,7 @@ public class RaceManager : MonoBehaviour
             EndRace(rivalsFinished == 0, place, playerFinished: true);
             return;
         }
-        EndRace(won, won ? "FINISH! YOU WIN!" : "AI WINS!");
+        EndRace(won, won ? "FINISH! YOU WIN!" : "AI WINS!", playerFinished: won);
     }
 
     void HideLegacyHUD()
@@ -542,6 +546,12 @@ public class RaceManager : MonoBehaviour
         if (finished)
             return;
         finished = true;
+        if (playerFinished && Camera.main != null && Camera.main.TryGetComponent(out CarFollowCamera follow))
+        {
+            LoopTrackGenerator track = IsTutorialRace ? tutorialTrack : FindFirstObjectByType<LoopTrackGenerator>();
+            if (track != null && track.centerline.Count > 1)
+                follow.ShowFinish(car, track);
+        }
         if (drivingControls != null) drivingControls.SetVisible(false);
         if (IsProgressionRace && playerFinished)
             LevelSelectionMenu.CompleteLevel(raceLevel);

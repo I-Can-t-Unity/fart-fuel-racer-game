@@ -18,6 +18,7 @@ public class CarFollowCamera : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float turboBlurIntensity = .85f;
     [SerializeField, Min(.01f)] private float turboBlurFadeSeconds = .2f;
 
+    private bool showingFinish;
     private Camera viewCamera;
     private FartBoost targetBoost;
     public float TurboBlurAmount { get; private set; }
@@ -65,8 +66,49 @@ public class CarFollowCamera : MonoBehaviour
             Follow(1);
     }
 
+    public void ShowFinish(Transform car, LoopTrackGenerator track)
+    {
+        const float distanceAfterFinish = 20f;
+        const float barrierClearance = 1.5f;
+        const float heightAboveBarrier = 2.5f;
+
+        int segment = track.startIndex;
+        Vector3 start = track.GetPoint(segment);
+        Vector3 end = track.GetPoint(segment + 1);
+        float distance = distanceAfterFinish;
+        for (int i = 1; i < track.centerline.Count && distance > Vector3.Distance(start, end); i++)
+        {
+            distance -= Vector3.Distance(start, end);
+            start = end;
+            end = track.GetPoint(++segment + 1);
+        }
+
+        Vector3 trackPosition = Vector3.MoveTowards(start, end, distance);
+        Vector3 right = Vector3.Cross(Vector3.up, end - start).normalized;
+        float outside = track.roadWidth * .5f + track.curbWidth + track.wallGap
+            + track.wallThickness + barrierClearance;
+
+        SetTarget(car);
+        ResetChaseEffects();
+        showingFinish = true;
+        transform.position = trackPosition + right * outside + Vector3.up * (track.wallHeight + heightAboveBarrier);
+        AimAtFinisher();
+    }
+
+    private void AimAtFinisher()
+    {
+        if (target != null)
+            transform.LookAt(target.position + Vector3.up * .8f);
+    }
+
     private void LateUpdate()
     {
+        if (showingFinish)
+        {
+            AimAtFinisher();
+            return;
+        }
+
         // Remove the previous shake before smoothing so it can't affect the follow position.
         transform.position -= swapBlockShakeOffset + impactShakeOffset;
         swapBlockShakeOffset = Vector3.zero;
@@ -109,7 +151,9 @@ public class CarFollowCamera : MonoBehaviour
             Time.deltaTime / Mathf.Max(.01f, turboBlurFadeSeconds));
     }
 
-    private void OnDisable()
+    private void OnDisable() => ResetChaseEffects();
+
+    private void ResetChaseEffects()
     {
         transform.position -= swapBlockShakeOffset + impactShakeOffset;
         swapBlockShakeOffset = Vector3.zero;
