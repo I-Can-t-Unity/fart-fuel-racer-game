@@ -250,7 +250,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         Announce(car == currentCar
             ? $"{Paint(car, "SHIELD ON!")}  {ShieldSeconds:0}s"
             : $"{Paint(car, NameOfCar(car) + " HAS A SHIELD!")}");
-        if (car == currentCar) PlayEffect("ShieldOn", 0.75f);
+        PlayShieldEffect(car, "ShieldOn");
         ShieldStarted?.Invoke(car == currentCar);
         Changed?.Invoke();
     }
@@ -260,10 +260,8 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         shieldEnds.Remove(car);
         ShowBubble(car, false);
         if (announce && car == currentCar)
-        {
             Announce(Paint(car, "SHIELD OFF"));
-            PlayEffect("ShieldOff", 0.75f);
-        }
+        PlayShieldEffect(car, "ShieldOff");
         Changed?.Invoke();
     }
 
@@ -373,7 +371,6 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
     {
         if (!IsShieldedCar(car)) return false;
         EndShield(car, false);
-        if (car == currentCar) PlayEffect("ShieldOff", 0.75f);
         return true;
     }
 
@@ -481,6 +478,18 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
     }
 
     private AudioSource effectAudio;
+
+    private void PlayShieldEffect(CarDriver car, string clipName)
+    {
+        if (car == null || currentCar == null)
+            return;
+
+        const float fullVolume = 0.75f;
+        const float fullVolumeDistance = 12f;
+        float distance = Vector3.Distance(car.transform.position, currentCar.transform.position);
+        float volume = fullVolume * fullVolumeDistance / Mathf.Max(fullVolumeDistance, distance);
+        PlayEffect(clipName, volume);
+    }
 
     private void PlayEffect(string clipName, float volume)
     {
