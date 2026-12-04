@@ -26,6 +26,8 @@ public class FartBoost : MonoBehaviour
     float heldSeconds;
     Material exhaustMaterial;
     GameObject exhaustBeam;
+    AudioSource boostAudio;
+    AudioClip ignitionClip;
 
     public bool IsFarting => Time.time < fartUntil;
     public bool IsBoosting => isActiveAndEnabled && IsFarting
@@ -35,6 +37,8 @@ public class FartBoost : MonoBehaviour
     {
         fartUntil = 0f;
         heldSeconds = 0f;
+        if (boostAudio != null)
+            boostAudio.Stop();
         if (exhaustBeam != null)
             exhaustBeam.SetActive(false);
     }
@@ -51,11 +55,41 @@ public class FartBoost : MonoBehaviour
     // Farts stack.
     public void Fart(float seconds)
     {
-        if (driver != null && !driver.CanDrive)
+        if (!isActiveAndEnabled || seconds <= 0f || (driver != null && !driver.CanDrive))
             return;
         if (!IsFarting)
             heldSeconds = 0f;
         fartUntil = Mathf.Max(fartUntil, Time.time) + seconds;
+    }
+
+    void UpdateBoostSound()
+    {
+        if (boostAudio == null)
+        {
+            AudioClip clip = Resources.Load<AudioClip>("NitroBoost");
+            if (clip == null)
+                return;
+
+            boostAudio = gameObject.AddComponent<AudioSource>();
+            boostAudio.clip = clip;
+            ignitionClip = Resources.Load<AudioClip>("NitroIgnition");
+            boostAudio.playOnAwake = false;
+            boostAudio.loop = true;
+            boostAudio.dopplerLevel = 0f;
+            boostAudio.rolloffMode = AudioRolloffMode.Linear;
+            boostAudio.minDistance = 6f;
+            boostAudio.maxDistance = 45f;
+        }
+
+        bool rival = driver != null && driver.ExternalInput;
+        boostAudio.spatialBlend = rival ? 1f : 0f;
+        boostAudio.volume = rival ? .25f : .70f;
+        if (!boostAudio.isPlaying)
+        {
+            boostAudio.Play();
+            if (ignitionClip != null)
+                boostAudio.PlayOneShot(ignitionClip);
+        }
     }
 
 
@@ -117,8 +151,15 @@ public class FartBoost : MonoBehaviour
     void Update()
     {
         if (IsBoosting)
+        {
+            UpdateBoostSound();
             UpdateExhaust();
-        else if (exhaustBeam != null && exhaustBeam.activeSelf)
+            return;
+        }
+
+        if (boostAudio != null && boostAudio.isPlaying)
+            boostAudio.Stop();
+        if (exhaustBeam != null && exhaustBeam.activeSelf)
             exhaustBeam.SetActive(false);
     }
 
