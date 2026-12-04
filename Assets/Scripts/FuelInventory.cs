@@ -462,6 +462,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         immunityFromSwap = true;
         immunityEndingTime = Time.time + switchImmunityTime;
         Announce($"SWITCHEROO! YOU'RE {NameOf(type)} NOW");
+        PlayEffect("CarSwap", 0.85f);
         Switched?.Invoke(oldColor, type);
         return true;
     }
@@ -472,7 +473,22 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         if (currentCar != null) currentCar.Respawned -= ResetStreak;
     }
 
-    private AudioSource pickupAudio;
+    private AudioSource effectAudio;
+
+    private void PlayEffect(string clipName, float volume)
+    {
+        AudioClip clip = Resources.Load<AudioClip>(clipName);
+        if (clip == null)
+            return;
+
+        if (effectAudio == null)
+        {
+            effectAudio = gameObject.AddComponent<AudioSource>();
+            effectAudio.playOnAwake = false;
+        }
+
+        effectAudio.PlayOneShot(clip, volume);
+    }
 
     public bool TryCollect(FuelType type)
     {
@@ -510,15 +526,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
                 lastResult = "switch";
             }
         }
-        if (pickupAudio == null)
-        {
-            pickupAudio = gameObject.AddComponent<AudioSource>();
-            pickupAudio.playOnAwake = false;
-            pickupAudio.clip = Resources.Load<AudioClip>("BlockPickup");
-        }
-
-        if (pickupAudio.clip != null)
-            pickupAudio.PlayOneShot(pickupAudio.clip, 0.65f);
+        PlayEffect("BlockPickup", 0.65f);
 
         Changed?.Invoke();
         return true;
