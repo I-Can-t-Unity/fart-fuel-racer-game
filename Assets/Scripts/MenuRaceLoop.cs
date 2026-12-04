@@ -15,16 +15,14 @@ public class MenuRaceLoop : MonoBehaviour
     const float Cycle = 8f;
     static readonly Vector3 Origin = new Vector3(-500f, 0f, 0f);
     float elapsed;
+    AudioSource menuMusic;
+    AudioSource selectionMusic;
 
     void Start()
     {
-        AudioSource music = gameObject.AddComponent<AudioSource>();
-        music.playOnAwake = false;
-        music.clip = Resources.Load<AudioClip>("MenuSoundtrack");
-        music.loop = true;
-        music.spatialBlend = 0f;
-        music.volume = .36f;
-        music.Play();
+        menuMusic = CreateMusicSource("MenuSoundtrack");
+        selectionMusic = CreateMusicSource("VehicleSelectionSoundtrack");
+        menuMusic.Play();
 
         transform.position = Origin + new Vector3(6, 5, -11);
         transform.LookAt(Origin + new Vector3(-1.5f, 1, 1));
@@ -73,6 +71,33 @@ public class MenuRaceLoop : MonoBehaviour
         ApplySelectedCar.MatchRimsToBody(leftCar);
         ApplySelectedCar.MatchRimsToBody(rightCar);
         Pose();
+    }
+
+    AudioSource CreateMusicSource(string resource)
+    {
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.clip = Resources.Load<AudioClip>(resource);
+        source.loop = true;
+        source.spatialBlend = 0f;
+        source.volume = .36f;
+        return source;
+    }
+
+    internal void SetVehicleSelectionMusic(bool selecting)
+    {
+        if (selectionMusic == null || selectionMusic.clip == null) return;
+
+        if (selecting && !selectionMusic.isPlaying)
+        {
+            menuMusic.Pause();
+            selectionMusic.Play();
+        }
+        else if (!selecting && selectionMusic.isPlaying)
+        {
+            selectionMusic.Stop();
+            menuMusic.UnPause();
+        }
     }
 
     static GameObject Piece(Transform parent, string label, Vector3 position, Vector3 size, Material material)

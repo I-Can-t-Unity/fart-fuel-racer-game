@@ -22,6 +22,7 @@ public class CarSelectionMenu : MonoBehaviour
     float previewAngle;
     Vector3 previewLocalCenter;
     Vector3 previewWorldCenter;
+    MenuRaceLoop menuRaceLoop;
 
     internal static FuelType SelectedColor => (FuelType)Mathf.Clamp(
         PlayerPrefs.GetInt("SelectedCarColor", PlayerPrefs.GetInt("SelectedCarFuel", 0)), 0, 2);
@@ -53,6 +54,10 @@ public class CarSelectionMenu : MonoBehaviour
         selectedLevel = level;
         previewAngle = InitialAngle;
         selectionPanel.SetActive(true);
+        if (menuRaceLoop == null)
+            menuRaceLoop = FindFirstObjectByType<MenuRaceLoop>();
+        if (menuRaceLoop != null)
+            menuRaceLoop.SetVehicleSelectionMusic(true);
         selectionPanel.transform.SetAsLastSibling();
         SelectCar((int)SelectedColor);
         previewCamera.enabled = true;
@@ -67,6 +72,8 @@ public class CarSelectionMenu : MonoBehaviour
             previewCamera.enabled = false;
         if (selectionPanel != null)
             selectionPanel.SetActive(false);
+        if (menuRaceLoop != null)
+            menuRaceLoop.SetVehicleSelectionMusic(false);
     }
 
     public void SelectCar(int colorIndex)
