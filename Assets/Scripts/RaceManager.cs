@@ -234,10 +234,17 @@ public class RaceManager : MonoBehaviour
             countdownText.gameObject.SetActive(true);
         }
 
+        AudioClip countdownBeep = Resources.Load<AudioClip>("RaceCountdown");
+        AudioSource countdownAudio = gameObject.AddComponent<AudioSource>();
+        countdownAudio.playOnAwake = false;
+        countdownAudio.clip = countdownBeep;
+        countdownAudio.volume = 0.65f;
+
         for (int count = 3; count > 0; count--)
         {
             if (countdownText != null)
                 countdownText.text = count.ToString();
+            countdownAudio.Play();
             yield return new WaitForSeconds(1f);
         }
 
@@ -250,9 +257,12 @@ public class RaceManager : MonoBehaviour
 
         if (countdownText != null)
             countdownText.text = "GO!";
+        countdownAudio.clip = Resources.Load<AudioClip>("RaceGo");
+        countdownAudio.Play();
         yield return new WaitForSeconds(1f);
         if (countdownText != null)
             Destroy(countdownText.gameObject);
+        Destroy(countdownAudio);
     }
 
     void Update()
