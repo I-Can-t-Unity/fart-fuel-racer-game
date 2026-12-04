@@ -39,8 +39,8 @@ public class Minimap : MonoBehaviour
 
         map = (RectTransform)new GameObject("Minimap", typeof(RectTransform)).transform;
         map.SetParent(transform, false);
-        map.anchorMin = map.anchorMax = map.pivot = new Vector2(1f, 0f);
-        map.anchoredPosition = bottomRightOffset;
+        map.anchorMin = map.anchorMax = map.pivot = new Vector2(0f, 1f);
+        map.anchoredPosition = new Vector2(40f, -40f);
         map.sizeDelta = new Vector2(size, size);
         Paint(map.gameObject, new Color(0f, 0f, 0f, .55f));
 
@@ -54,11 +54,46 @@ public class Minimap : MonoBehaviour
             bar.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
         }
 
+        AddFinishMarker();
+
         playerRing = Square("Player Ring", Vector2.zero, dotSize + 8f, Color.white);
         dots = new RectTransform[race.Racers.Count];
         for (int i = 0; i < dots.Length; i++)
             dots[i] = Square("Car " + i, Vector2.zero, dotSize, FuelPalette.ColorOf(race.ColorForRacerIndex(i)));
         MoveDots();
+    }
+
+    void AddFinishMarker()
+    {
+        Vector3 finish = World(track.startIndex);
+        foreach (FinishLine gate in FindObjectsByType<FinishLine>(FindObjectsSortMode.None))
+        {
+            if (gate.isCheckpoint) continue;
+            finish = gate.transform.position;
+            break;
+        }
+
+        AddCheckeredFlag(map, ToMap(finish));
+    }
+
+    internal static void AddCheckeredFlag(RectTransform parent, Vector2 line)
+    {
+        RectTransform pole = Square(parent, "Finish Flag Pole", line + new Vector2(0f, 9f), 3f, Color.white);
+        pole.sizeDelta = new Vector2(3f, 18f);
+        RectTransform flag = Square(parent, "Checkered Finish Flag", line + new Vector2(10f, 16f), 22f, Color.black);
+        flag.sizeDelta = new Vector2(22f, 17f);
+        for (int row = 0; row < 3; row++)
+        {
+            for (int column = 0; column < 4; column++)
+            {
+                if ((row + column) % 2 != 0) continue;
+                var check = new GameObject("White Check", typeof(RectTransform)).GetComponent<RectTransform>();
+                check.SetParent(flag, false);
+                check.anchoredPosition = new Vector2((column - 1.5f) * 5f, (row - 1f) * 5f);
+                check.sizeDelta = new Vector2(5f, 5f);
+                Paint(check.gameObject, Color.white);
+            }
+        }
     }
 
     void MoveDots()
@@ -84,9 +119,12 @@ public class Minimap : MonoBehaviour
     Vector2 ToMap(Vector3 world) => new Vector2(world.x - center.x, world.z - center.z) * scale;
 
     RectTransform Square(string name, Vector2 position, float side, Color color)
+        => Square(map, name, position, side, color);
+
+    static RectTransform Square(RectTransform parent, string name, Vector2 position, float side, Color color)
     {
         var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(map, false);
+        rect.SetParent(parent, false);
         rect.anchoredPosition = position;
         rect.sizeDelta = new Vector2(side, side);
         Paint(rect.gameObject, color);
