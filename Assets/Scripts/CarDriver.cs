@@ -115,6 +115,8 @@ public class CarDriver : MonoBehaviour
 
     private Rigidbody body;
     private AudioSource engineAudio;
+    private AudioSource impactAudio;
+    private float nextImpactSoundTime;
     private Vector3 spawnPosition;
     private Quaternion spawnRotation;
     private float throttleInput;
@@ -922,7 +924,10 @@ public class CarDriver : MonoBehaviour
     private void ApplyImpactFeedback(Vector3 normal, Vector3 point, float impact, bool shared)
     {
         float strength = Mathf.Clamp01((impact - minSeparationSpeed) / Mathf.Max(hardImpactSpeed - minSeparationSpeed, 0.1f));
-        if (strength <= 0f || GroundedWheelCount < 2)
+        if (strength <= 0f)
+            return;
+        PlayImpactSound(strength, shared);
+        if (GroundedWheelCount < 2)
             return;
         // Off-centre hits spin the car; square-on hits (nose or tail) just push it.
         Vector3 lever = point - body.worldCenterOfMass;
@@ -958,6 +963,32 @@ public class CarDriver : MonoBehaviour
             if (Application.isPlaying) Destroy(chassisMaterial);
             else DestroyImmediate(chassisMaterial);
         }
+    }
+
+    private void PlayImpactSound(float strength, bool shared)
+    {
+        if (Time.time < nextImpactSoundTime)
+            return;
+
+        if (impactAudio == null)
+        {
+            AudioClip clip = Resources.Load<AudioClip>("VehicleBump");
+            if (clip == null)
+                return;
+
+            impactAudio = gameObject.AddComponent<AudioSource>();
+            impactAudio.clip = clip;
+            impactAudio.playOnAwake = false;
+            impactAudio.dopplerLevel = 0f;
+            impactAudio.rolloffMode = AudioRolloffMode.Linear;
+            impactAudio.minDistance = 5f;
+            impactAudio.maxDistance = 40f;
+        }
+
+        nextImpactSoundTime = Time.time + 0.10f;
+        impactAudio.spatialBlend = ExternalInput ? 1f : 0f;
+        float volume = Mathf.Lerp(0.18f, 0.75f, strength);
+        impactAudio.PlayOneShot(impactAudio.clip, volume * (shared ? 0.65f : 1f));
     }
 
     private void UpdateEngineAudio()
@@ -1010,6 +1041,8 @@ public class CarDriver : MonoBehaviour
     {
         if (engineAudio != null)
             engineAudio.Stop();
+        if (impactAudio != null)
+            impactAudio.Stop();
 
         all.Remove(this);
         VehicleBarrierContacts.RemoveCar(barrierBodyId);
