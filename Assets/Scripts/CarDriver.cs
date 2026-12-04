@@ -981,7 +981,9 @@ public class CarDriver : MonoBehaviour
         float speedFraction = Mathf.Clamp(Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up).magnitude
             / TopSpeedMs, 0f, 1.35f);
         float blend = 1f - Mathf.Exp(-7f * Time.unscaledDeltaTime);
-        engineAudio.pitch = Mathf.Lerp(engineAudio.pitch, 0.85f + speedFraction * 0.85f, blend);
+        // The clip has 30 combustion pulses per second. Playback rate sets the firing cadence.
+        float firingRate = 20f + speedFraction * 35f;
+        engineAudio.pitch = Mathf.Lerp(engineAudio.pitch, firingRate / 30f, blend);
 
         // Control can switch between cars during a race.
         engineAudio.spatialBlend = ExternalInput ? 1f : 0f;
