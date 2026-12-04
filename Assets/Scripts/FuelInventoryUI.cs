@@ -16,14 +16,13 @@ public class FuelInventoryUI : MonoBehaviour
     static readonly Color EmptySlot = new Color(0, 0, 0, .45f);
     static readonly Color Frame = new Color(1, 1, 1, .9f);
 
-    // One pip per charge (3).
+    const float ShieldTimerWidth = 320f;
+    static readonly Color ShieldAccent = new Color(.56f, .93f, 1f);
+
     Image[] slotFills;
-    TMP_Text[] slotLabels;
-    GameObject slotsGroup, mixGroup;
-    Image mixFill;
-    // Removed: the Super Fart recipe line above the bag.
-    // TMP_Text mixName, mixEffect, hint, message, recipe;
-    TMP_Text mixName, mixEffect, hint, message, title;
+    GameObject slotsGroup;
+    RectTransform shieldTimer, shieldTimeFill;
+    TMP_Text shieldTime, hint, message, title;
     float messageUntil;
     float messageShownAt;
     Image messagePlate;
@@ -50,42 +49,40 @@ public class FuelInventoryUI : MonoBehaviour
         chargeBar = bag;
         bag.anchorMin = bag.anchorMax = new Vector2(.5f, 0);
         bag.pivot = new Vector2(.5f, 0);
-        bag.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, .35f);
+        bag.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, .65f);
         bag.GetComponent<Image>().raycastTarget = false;
 
-        title = NewText("Title", bag, new Vector2(0, 80), new Vector2(600, 30), 22, TextAlignmentOptions.Center);
-
-        // Removed: always on screen just above the bag, which fuel makes this car's Super Fart.
-        // recipe = NewText("SuperFartRecipe", bag, new Vector2(0, 140), new Vector2(700, 36), 26, TextAlignmentOptions.Center);
-        // recipe.fontStyle = FontStyles.Bold;
-        // recipe.outlineWidth = .2f;
-        // recipe.outlineColor = Color.black;
+        title = NewText("Title", bag, new Vector2(0, 76), new Vector2(600, 36), 32, TextAlignmentOptions.Center);
+        title.fontStyle = FontStyles.Bold;
 
         slotsGroup = NewRect("Slots", bag, Vector2.zero, bag.sizeDelta).gameObject;
         int pips = Mathf.Max(1, inventory.maxCharges);
         slotFills = new Image[pips];
-        slotLabels = new TMP_Text[pips];
         for (int i = 0; i < pips; i++)
         {
             float x = (i - (pips - 1) * .5f) * (slotSize + 30);
-            slotFills[i] = NewSlot("Slot" + i, slotsGroup.transform, new Vector2(x, 15));
-            slotLabels[i] = NewText("Label" + i, slotsGroup.transform, new Vector2(x, -30), new Vector2(160, 26), 18, TextAlignmentOptions.Center);
+            slotFills[i] = NewSlot("Slot" + i, slotsGroup.transform, new Vector2(x, 5));
         }
 
-        mixGroup = NewRect("Mix", bag, Vector2.zero, bag.sizeDelta).gameObject;
-        mixFill = NewSlot("MixSlot", mixGroup.transform, new Vector2(-170, 20));
-        mixName = NewText("MixName", mixGroup.transform, new Vector2(50, 40), new Vector2(340, 40), 32, TextAlignmentOptions.Left);
-        mixName.fontStyle = FontStyles.Bold;
-        mixEffect = NewText("MixEffect", mixGroup.transform, new Vector2(50, 0), new Vector2(340, 34), 22, TextAlignmentOptions.Left);
+        shieldTimer = NewRect("ShieldTimer", bag, Vector2.zero, bag.sizeDelta);
+        shieldTime = NewText("SecondsLeft", shieldTimer, new Vector2(0, 16), new Vector2(320, 64), 56, TextAlignmentOptions.Center);
+        shieldTime.fontStyle = FontStyles.Bold;
+        shieldTime.color = ShieldAccent;
 
-        // One line, inside the panel: smaller text and no wrapping.
-        hint = NewText("Hint", bag, new Vector2(0, -70), new Vector2(600, 30), 22, TextAlignmentOptions.Center);
+        RectTransform timerTrack = NewRect("TimerTrack", shieldTimer, new Vector2(0, -31), new Vector2(ShieldTimerWidth, 10));
+        Image trackImage = timerTrack.gameObject.AddComponent<Image>();
+        trackImage.color = new Color(1f, 1f, 1f, .25f);
+        trackImage.raycastTarget = false;
+
+        shieldTimeFill = NewRect("TimeRemaining", timerTrack, Vector2.zero, timerTrack.sizeDelta);
+        shieldTimeFill.anchorMin = shieldTimeFill.anchorMax = shieldTimeFill.pivot = new Vector2(0f, .5f);
+        Image timeFillImage = shieldTimeFill.gameObject.AddComponent<Image>();
+        timeFillImage.color = ShieldAccent;
+        timeFillImage.raycastTarget = false;
+
+        hint = NewText("Hint", bag, new Vector2(0, -72), new Vector2(600, 30), 24, TextAlignmentOptions.Center);
         hint.textWrappingMode = TextWrappingModes.NoWrap;
-        hint.color = Color.white;
-        // Old: messages sat in the bag, under the hint, where they were easy to miss.
-        // message = NewText("Message", bag, new Vector2(0, -95), new Vector2(500, 32), 26, TextAlignmentOptions.Center);
-        // At the top centre of the screen, with an outline so they read over sky and road alike.
-        // Dark plate behind the message so it pops over bright sky or grey road.
+
         messagePlate = NewRect("MessagePlate", hud, messageTopOffset + new Vector2(0, 12), new Vector2(600, messageFontSize * 2f)).gameObject.AddComponent<Image>();
         messagePlate.rectTransform.anchorMin = messagePlate.rectTransform.anchorMax = new Vector2(.5f, 1);
         messagePlate.rectTransform.pivot = new Vector2(.5f, 1);
@@ -115,9 +112,8 @@ public class FuelInventoryUI : MonoBehaviour
 
     void Update()
     {
-        // Count the shield down on the HUD.
-        if (inventory != null && inventory.IsShielded)
-            UpdateShieldHint();
+        if (shieldTimer.gameObject.activeInHierarchy && inventory.IsShielded)
+            UpdateShieldTimer();
         if (messageUntil > 0 && Time.time >= messageUntil)
         {
             message.text = "";
@@ -136,27 +132,33 @@ public class FuelInventoryUI : MonoBehaviour
 
     void Refresh()
     {
-        // YOU: BLUE, three charge pips in your colour, and what a full set does.
-        Color mine = inventory.ColorOf(inventory.carFuel);
-        title.text = "YOU: " + inventory.NameOf(inventory.carFuel) + "   CHARGES";
-        title.color = mine;
-        slotsGroup.SetActive(true);
-        mixGroup.SetActive(false);
-        for (int i = 0; i < slotFills.Length; i++)
+        bool shielded = inventory.IsShielded;
+        slotsGroup.SetActive(!shielded);
+        shieldTimer.gameObject.SetActive(shielded);
+
+        if (shielded)
         {
-            bool filled = i < inventory.Charges;
-            slotFills[i].color = filled ? mine : EmptySlot;
-            slotLabels[i].text = "";
+            title.text = "SHIELD ACTIVE";
+            title.color = ShieldAccent;
+            hint.text = "Blocks car swaps";
+            UpdateShieldTimer();
+            return;
         }
-        if (inventory.IsShielded)
-            UpdateShieldHint();
-        else
-            hint.text = $"{inventory.NameOf(inventory.carFuel)} = BOOST + CHARGE   ·   OTHERS = SWAP";
+
+        title.text = $"SHIELD CHARGE   {inventory.Charges}/{inventory.maxCharges}";
+        title.color = Color.white;
+        hint.text = $"Your car is {inventory.NameOf(inventory.carFuel)}. Match it to charge.";
+        Color mine = inventory.ColorOf(inventory.carFuel);
+        for (int i = 0; i < slotFills.Length; i++)
+            slotFills[i].color = i < inventory.Charges ? mine : EmptySlot;
     }
 
-    void UpdateShieldHint()
+    void UpdateShieldTimer()
     {
-        hint.text = $"SHIELD ON  {Mathf.CeilToInt(inventory.ShieldTimeLeft)}s";
+        float remaining = inventory.ShieldTimeLeft;
+        shieldTime.SetText("{0:0}s", Mathf.CeilToInt(remaining));
+        float fraction = Mathf.Clamp01(remaining / FuelInventory.ShieldSeconds);
+        shieldTimeFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ShieldTimerWidth * fraction);
     }
 
     void ShowMessage(string text)
