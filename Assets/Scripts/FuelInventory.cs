@@ -115,6 +115,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
     private FuelType streakColor;
     private int streakNum = 0;
     private float immunityEndingTime = 0;
+    bool immunityFromSwap;
     private string lastResult = "";
     private CarFollowCamera followCamera;
     private GaugeAnimator gauge;
@@ -134,6 +135,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
     public float ShieldTimeLeft => currentCar != null && shieldEnds.TryGetValue(currentCar, out float end) ? Mathf.Max(0f, end - Time.time) : 0f;
     public FuelType StreakColor =>streakColor;
     public int StreakNum =>streakNum;
+    internal float SwapProtectionTimeLeft => immunityFromSwap ? Mathf.Max(0f, immunityEndingTime - Time.time) : 0f;
     public bool IsImmune => Time.time < immunityEndingTime;
     public string LastResult => lastResult;
 
@@ -425,10 +427,9 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         // Either car's active shield can block the swap.
         FuelType rivalColor = ColorForRacerIndex(index);
         if (BlockedByShield(currentCar, aiCar, rivalColor)) return false;
-        FuelType lost = carFuel;
         if (!SwitchCar(rivalColor))
             return false;
-        Announce($"{NameOf(lost)} CAR STOLEN! YOU'RE {NameOf(rivalColor)} NOW");
+        Announce($"CAR STOLEN! YOU'RE {NameOf(rivalColor)} NOW");
         return true;
     }
 
@@ -440,6 +441,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         if (!playerShield && !IsShieldedCar(theirs))
             return false;
 
+        immunityFromSwap = false;
         immunityEndingTime = Time.time + 1f;
         if (followCamera != null) followCamera.ShakeForBlockedSwap();
         Announce(playerShield ? Paint(mine, "SHIELD SAID NO!")
@@ -457,6 +459,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         FuelType oldColor = carFuel;
         if (!Control(cars[index])) return false;
         streakNum = 0;
+        immunityFromSwap = true;
         immunityEndingTime = Time.time + switchImmunityTime;
         Announce($"SWITCHEROO! YOU'RE {NameOf(type)} NOW");
         Switched?.Invoke(oldColor, type);
@@ -487,7 +490,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         else if(IsImmune)
         {
             lastResult = "protected";
-            Announce("SWAP PROTECTED!");
+            Announce("SWAP PROTECTED · KEEP YOUR CAR");
         }
         // Rule 2: a rival's colour = you swap cars with that rival (unless a shield blocks it).
         else

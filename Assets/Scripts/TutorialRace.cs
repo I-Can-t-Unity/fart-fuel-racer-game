@@ -370,9 +370,9 @@ public sealed class TutorialRace : MonoBehaviour
         if (Time.time < shieldCueUntil)
             SetCue("Swap blocked! You stay in your car");
         else if (!chargeSection && progress >= SwapCueDistance && progress < 182f)
-            SetCue("Grab the rival’s block to swap", NextGuideBlock(swapBlocks, progress));
+            SetCue("Grab the rival’s block\nto take control of their car", NextGuideBlock(swapBlocks, progress));
         else if (Time.time < swapCueUntil)
-            SetCue($"Swapped! You’re in the {inventory.NameOf(inventory.carFuel).ToLowerInvariant()} car");
+            SetCue("You’re now driving the rival’s car");
         else if (!rowsStarted && shieldBlock != null && shieldBlock.IsAvailable)
             SetCue("Shield on! Try a different color", GuideBlockAhead(shieldBlock, progress) ? shieldBlock : null);
         else if (!rowsStarted && chargeSection && progress >= ChargeStart && progress < ShieldTestDistance)
@@ -413,7 +413,7 @@ public sealed class TutorialRace : MonoBehaviour
 
     void BuildUI()
     {
-        var cuePlate = Panel("Race Cue", new Vector2(.5f, 1f), new Vector2(0, -190), new Vector2(760, 68));
+        var cuePlate = Panel("Race Cue", new Vector2(.5f, 1f), new Vector2(0, -190), new Vector2(760, 96));
         cue = Label("Cue", cuePlate, Vector2.zero, cuePlate.sizeDelta, 34);
         SetCue("");
 

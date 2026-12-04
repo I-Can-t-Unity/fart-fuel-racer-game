@@ -19,6 +19,10 @@ public class FuelInventoryUI : MonoBehaviour
     const float ShieldTimerWidth = 320f;
     static readonly Color ShieldAccent = new Color(.56f, .93f, 1f);
 
+    static readonly Color SwapProtectionAccent = new Color(1f, .79f, .39f);
+
+    RectTransform swapProtectionPanel, swapProtectionFill;
+    TMP_Text swapProtectionTime;
     Image[] slotFills;
     GameObject slotsGroup;
     RectTransform shieldTimer, shieldTimeFill;
@@ -83,6 +87,30 @@ public class FuelInventoryUI : MonoBehaviour
         hint = NewText("Hint", bag, new Vector2(0, -72), new Vector2(600, 30), 24, TextAlignmentOptions.Center);
         hint.textWrappingMode = TextWrappingModes.NoWrap;
 
+        // Keep this panel independent of the shield panel, which the tutorial initially hides.
+        swapProtectionPanel = NewRect("SwapProtection", hud, bottomOffset + new Vector2(0, 208), new Vector2(380, 62));
+        swapProtectionPanel.anchorMin = swapProtectionPanel.anchorMax = new Vector2(.5f, 0f);
+        swapProtectionPanel.pivot = new Vector2(.5f, 0f);
+        Image protectionPlate = swapProtectionPanel.gameObject.AddComponent<Image>();
+        protectionPlate.color = new Color(0, 0, 0, .65f);
+        protectionPlate.raycastTarget = false;
+
+        swapProtectionTime = NewText("SecondsLeft", swapProtectionPanel, new Vector2(0, 5), new Vector2(360, 36), 27, TextAlignmentOptions.Center);
+        swapProtectionTime.fontStyle = FontStyles.Bold;
+        swapProtectionTime.color = SwapProtectionAccent;
+
+        RectTransform protectionTrack = NewRect("TimerTrack", swapProtectionPanel, new Vector2(0, -19), new Vector2(ShieldTimerWidth, 6));
+        Image protectionTrackImage = protectionTrack.gameObject.AddComponent<Image>();
+        protectionTrackImage.color = trackImage.color;
+        protectionTrackImage.raycastTarget = false;
+
+        swapProtectionFill = NewRect("TimeRemaining", protectionTrack, Vector2.zero, protectionTrack.sizeDelta);
+        swapProtectionFill.anchorMin = swapProtectionFill.anchorMax = swapProtectionFill.pivot = new Vector2(0f, .5f);
+        Image protectionFillImage = swapProtectionFill.gameObject.AddComponent<Image>();
+        protectionFillImage.color = SwapProtectionAccent;
+        protectionFillImage.raycastTarget = false;
+        swapProtectionPanel.gameObject.SetActive(false);
+
         messagePlate = NewRect("MessagePlate", hud, messageTopOffset + new Vector2(0, 12), new Vector2(600, messageFontSize * 2f)).gameObject.AddComponent<Image>();
         messagePlate.rectTransform.anchorMin = messagePlate.rectTransform.anchorMax = new Vector2(.5f, 1);
         messagePlate.rectTransform.pivot = new Vector2(.5f, 1);
@@ -112,6 +140,7 @@ public class FuelInventoryUI : MonoBehaviour
 
     void Update()
     {
+        UpdateSwapProtectionTimer();
         if (shieldTimer.gameObject.activeInHierarchy && inventory.IsShielded)
             UpdateShieldTimer();
         if (messageUntil > 0 && Time.time >= messageUntil)
@@ -159,6 +188,17 @@ public class FuelInventoryUI : MonoBehaviour
         shieldTime.SetText("{0:0}s", Mathf.CeilToInt(remaining));
         float fraction = Mathf.Clamp01(remaining / FuelInventory.ShieldSeconds);
         shieldTimeFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ShieldTimerWidth * fraction);
+    }
+
+    void UpdateSwapProtectionTimer()
+    {
+        float remaining = inventory.SwapProtectionTimeLeft;
+        swapProtectionPanel.gameObject.SetActive(remaining > 0f);
+        if (remaining <= 0f) return;
+
+        swapProtectionTime.SetText("SWAP PROTECTION  {0:0}s", Mathf.CeilToInt(remaining));
+        float fraction = Mathf.Clamp01(remaining / inventory.switchImmunityTime);
+        swapProtectionFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ShieldTimerWidth * fraction);
     }
 
     void ShowMessage(string text)
