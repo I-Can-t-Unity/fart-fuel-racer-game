@@ -250,6 +250,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         Announce(car == currentCar
             ? $"{Paint(car, "SHIELD ON!")}  {ShieldSeconds:0}s"
             : $"{Paint(car, NameOfCar(car) + " HAS A SHIELD!")}");
+        if (car == currentCar) PlayEffect("ShieldOn", 0.75f);
         ShieldStarted?.Invoke(car == currentCar);
         Changed?.Invoke();
     }
@@ -258,7 +259,11 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
     {
         shieldEnds.Remove(car);
         ShowBubble(car, false);
-        if (announce && car == currentCar) Announce(Paint(car, "SHIELD OFF"));
+        if (announce && car == currentCar)
+        {
+            Announce(Paint(car, "SHIELD OFF"));
+            PlayEffect("ShieldOff", 0.75f);
+        }
         Changed?.Invoke();
     }
 
@@ -368,6 +373,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
     {
         if (!IsShieldedCar(car)) return false;
         EndShield(car, false);
+        if (car == currentCar) PlayEffect("ShieldOff", 0.75f);
         return true;
     }
 
