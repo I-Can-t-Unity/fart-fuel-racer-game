@@ -410,9 +410,9 @@ public sealed class TutorialRace : MonoBehaviour
         else if (Time.time < shieldCueUntil)
             SetCue("Swap blocked! You stay in your car");
         else if (!chargeSection && progress >= SwapCueDistance && progress < 182f)
-            SetCue("Grab the rival’s block\nto take control of their car", NextGuideBlock(swapBlocks, progress));
+            SetCue("Grab a rival’s block\nto swap into their car", NextGuideBlock(swapBlocks, progress));
         else if (Time.time < swapCueUntil)
-            SetCue("You’re now driving the rival’s car");
+            SetCue("SWITCHEROO!\nYou’re now driving the rival’s car");
         else if (!rowsStarted && shieldBlock != null && shieldBlock.IsAvailable)
             SetCue("Shield on! Try a different color", GuideBlockAhead(shieldBlock, progress) ? shieldBlock : null);
         else if (!rowsStarted && chargeSection && progress >= ChargeStart && progress < ShieldTestDistance)
