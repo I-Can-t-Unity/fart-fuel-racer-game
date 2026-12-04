@@ -172,8 +172,21 @@ public class RaceManager : MonoBehaviour
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(raceButton.gameObject);
 
+        PlayGetReadyCue(panel);
         yield return new WaitUntil(() => !panel.activeSelf);
         Destroy(panel);
+    }
+
+    internal static void PlayGetReadyCue(GameObject panel)
+    {
+        AudioClip cue = Resources.Load<AudioClip>("RaceReady");
+        if (cue == null) return;
+
+        AudioSource audio = panel.AddComponent<AudioSource>();
+        audio.playOnAwake = false;
+        audio.clip = cue;
+        audio.volume = .55f;
+        audio.Play();
     }
 
     void ShowDrivingControls()
@@ -546,6 +559,18 @@ public class RaceManager : MonoBehaviour
         if (finished)
             return;
         finished = true;
+        if (playerFinished)
+        {
+            AudioClip cue = Resources.Load<AudioClip>("RaceFinish");
+            if (cue != null)
+            {
+                AudioSource finishAudio = gameObject.AddComponent<AudioSource>();
+                finishAudio.playOnAwake = false;
+                finishAudio.clip = cue;
+                finishAudio.volume = .6f;
+                finishAudio.Play();
+            }
+        }
         if (playerFinished && Camera.main != null && Camera.main.TryGetComponent(out CarFollowCamera follow))
         {
             LoopTrackGenerator track = IsTutorialRace ? tutorialTrack : FindFirstObjectByType<LoopTrackGenerator>();

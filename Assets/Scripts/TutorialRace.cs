@@ -552,6 +552,7 @@ public sealed class TutorialRace : MonoBehaviour
         });
         raceButton.gameObject.SetActive(true);
         Focus(raceButton);
+        RaceManager.PlayGetReadyCue(intro.gameObject);
     }
 
     static RectTransform ControlGroup(string label, Transform parent, Vector2 position)
