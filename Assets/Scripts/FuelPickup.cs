@@ -20,6 +20,7 @@ public class FuelPickup : MonoBehaviour
     // The player's car hit this cube; true if the fuel went into the bag (for analytics).
     public static event System.Action<FuelPickup, bool> PlayerTouched;
     internal bool RequiresShield { get; set; }
+    internal CarDriver RequiredShieldedRival { get; set; }
 
     Vector3 basePosition;
     Renderer pickupRenderer;
@@ -200,6 +201,9 @@ public class FuelPickup : MonoBehaviour
         if (other.transform != controlled && !other.transform.IsChildOf(controlled))
             return;
         if (RequiresShield && !inventory.IsShielded)
+            return;
+        if (RequiredShieldedRival != null &&
+            (!inventory.IsShieldedCar(RequiredShieldedRival) || inventory.IsShielded || inventory.IsImmune))
             return;
         // One attempt per controlled car/overlap, with a retry if swap immunity
         // expires while still touching the block. Multiple car colliders must not

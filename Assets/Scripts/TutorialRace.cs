@@ -18,7 +18,9 @@ public sealed class TutorialRace : MonoBehaviour
     const float SecondMatchDistance = 332f;
     const float ThirdMatchDistance = 380f;
     const float ShieldTestDistance = 446f;
-    const float RowsStart = 495f;
+    const float RivalShieldDistance = 620f;
+    const float RivalShieldPromptLead = 85f;
+    const float RowsStart = 710f;
 
     [SerializeField] CarDriver redCar;
     [SerializeField] RaceManager race;
@@ -35,7 +37,9 @@ public sealed class TutorialRace : MonoBehaviour
     readonly List<float> metres = new List<float>();
     readonly List<FuelPickup> swapBlocks = new List<FuelPickup>();
     readonly List<FuelPickup> chargeBlocks = new List<FuelPickup>();
-    FuelPickup shieldBlock, activeGuideBlock;
+    FuelPickup shieldBlock, rivalShieldBlock, activeGuideBlock;
+    CarDriver shieldedRival;
+    float rivalShieldCueUntil;
     TMP_Text cue;
     RectTransform keyboardControls, gamepadControls;
     bool ready, chargeSection, rowsStarted;
@@ -226,7 +230,9 @@ public sealed class TutorialRace : MonoBehaviour
         spawner.abTestLaneSpacings = System.Array.Empty<float>();
         spawner.rowWaypoints = new[]
         {
-            Segment(RowsStart + 26f), Segment((RowsStart + finish) * .5f), Segment(finish - 64f)
+            Segment(Mathf.Lerp(RowsStart, finish, .25f)),
+            Segment(Mathf.Lerp(RowsStart, finish, .50f)),
+            Segment(Mathf.Lerp(RowsStart, finish, .75f))
         };
         rowGroup.SetActive(true);
     }
@@ -274,6 +280,10 @@ public sealed class TutorialRace : MonoBehaviour
         shieldBlock = AddBlock(ShieldTestDistance, lane, race.ColorForRacerIndex(otherIndex), 4f);
         shieldBlock.RequiresShield = true;
         shieldBlock.HideForTutorial();
+        shieldedRival = inventory.cars[otherIndex];
+        rivalShieldBlock = AddBlock(RivalShieldDistance, lane, race.ColorForRacerIndex(otherIndex), 4f);
+        rivalShieldBlock.RequiredShieldedRival = shieldedRival;
+        rivalShieldBlock.HideForTutorial();
         player.SetRespawnPoint(Point(ChargeStart, lane, .5f), Heading(ChargeStart));
     }
 
@@ -296,6 +306,10 @@ public sealed class TutorialRace : MonoBehaviour
         if (pickup == shieldBlock)
         {
             shieldCueUntil = Time.time + 2.5f;
+        }
+        else if (pickup == rivalShieldBlock && inventory.LastResult == "shielded")
+        {
+            rivalShieldCueUntil = Time.time + 3f;
         }
         else if (chargeBlocks.Contains(pickup))
         {
@@ -322,6 +336,9 @@ public sealed class TutorialRace : MonoBehaviour
         inventory.ResetTutorialCharges(player);
         foreach (FuelPickup block in chargeBlocks) block.RestoreForTutorial();
         shieldBlock.HideForTutorial();
+        rivalShieldBlock.HideForTutorial();
+        inventory.ResetTutorialCharges(shieldedRival);
+        rivalShieldCueUntil = 0f;
         fuelHUD.SetChargeBarVisible(false);
         swapCueUntil = shieldCueUntil = 0f;
     }
@@ -350,6 +367,11 @@ public sealed class TutorialRace : MonoBehaviour
         if (!rowsStarted && progress >= RowsStart && progress < RowsStart + 35f)
         {
             rowsStarted = true;
+            if (rivalShieldBlock != null)
+            {
+                rivalShieldBlock.HideForTutorial();
+                inventory.ResetTutorialCharges(shieldedRival);
+            }
             fuelHUD.SetChargeBarVisible(true);
             fuelHUD.ShowPickupMessages = true;
             SetPracticeRespawn();
@@ -367,7 +389,25 @@ public sealed class TutorialRace : MonoBehaviour
         if (shieldBlock != null && shieldBlock.IsAvailable && !inventory.IsShielded)
             shieldBlock.HideForTutorial();
 
-        if (Time.time < shieldCueUntil)
+        // Use the live swap rules so the player sees exactly what happens in a race.
+        bool rivalShieldExercise = !rowsStarted && rivalShieldBlock != null
+            && rivalShieldCueUntil == 0f && !inventory.IsShielded && !inventory.IsImmune
+            && progress >= RivalShieldDistance - RivalShieldPromptLead && progress <= RivalShieldDistance + 6f;
+        if (rivalShieldExercise)
+        {
+            if (!inventory.IsShieldedCar(shieldedRival))
+                inventory.StartShield(shieldedRival);
+            if (!rivalShieldBlock.IsAvailable)
+                rivalShieldBlock.RestoreForTutorial();
+        }
+        else if (rivalShieldBlock != null && rivalShieldBlock.IsAvailable)
+            rivalShieldBlock.HideForTutorial();
+
+        if (Time.time < rivalShieldCueUntil)
+            SetCue("The rival’s shield blocked the swap.\nYou’re still driving your car.");
+        else if (rivalShieldExercise)
+            SetCue("That rival has a shield.\nTry grabbing their block.", rivalShieldBlock);
+        else if (Time.time < shieldCueUntil)
             SetCue("Swap blocked! You stay in your car");
         else if (!chargeSection && progress >= SwapCueDistance && progress < 182f)
             SetCue("Grab the rival’s block\nto take control of their car", NextGuideBlock(swapBlocks, progress));

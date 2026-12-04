@@ -242,7 +242,7 @@ public class FuelInventory : MonoBehaviour, IFuelMixHolder
         if (ChargesOf(car) >= maxCharges) StartShield(car);
     }
 
-    void StartShield(CarDriver car)
+    internal void StartShield(CarDriver car)
     {
         SetCharges(car, 0);
         shieldEnds[car] = Time.time + ShieldSeconds;

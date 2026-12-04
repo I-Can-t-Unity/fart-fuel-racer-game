@@ -66,7 +66,8 @@ public class LoopTrackGenerator : MonoBehaviour
         new Vector2(-95, -55), new Vector2(0, -55), new Vector2(75, -55),
         new Vector2(120, -35), new Vector2(140, 5), new Vector2(125, 46),
         new Vector2(85, 65), new Vector2(15, 65), new Vector2(-60, 65),
-        new Vector2(-112, 47), new Vector2(-135, 5), new Vector2(-125, -34)
+        new Vector2(-155, 61), new Vector2(-207, 29), new Vector2(-213, -21),
+        new Vector2(-170, -53)
     };
 
     // LEVEL 1 - Bridge Circuit (EASY, ~1.41 km). Start-straight chicane, right sweeper, the arch,
